@@ -411,6 +411,7 @@ function beep(){try{actx=actx||new(window.AudioContext||window.webkitAudioContex
 function renderTimer(){
   $('#pTimer').innerHTML=`<div class="hd"><div><p class="sm">Reste concentré</p><h1>Minuteur</h1></div></div><div class="two"><button class="chip" data-a="tmode" data-v="focus" id="m-f" style="justify-content:center">Travail</button><button class="chip" data-a="tmode" data-v="break" id="m-b" style="justify-content:center">Pause</button></div>
   <div class="tring"><svg width="220" height="220" viewBox="0 0 220 220"><circle cx="110" cy="110" r="100" fill="none" stroke="var(--fill)" stroke-width="12"/><circle id="t-r" cx="110" cy="110" r="100" fill="none" stroke="var(--ok)" stroke-width="12" stroke-linecap="round" stroke-dasharray="628.3" stroke-dashoffset="0"/></svg><div class="tt"><span id="t-t">25:00</span><small id="t-s"></small></div></div>
+  <p class="sm" id="t-n" style="text-align:center;margin:-4px 0 16px"></p>
   <div class="two"><button class="bt" data-a="tgo" id="t-go"></button><button class="bt g" data-a="trs">Remettre à zéro</button></div>
   <div class="two" style="margin-top:14px"><div><label class="lb" for="t-f">Travail (min)</label><input id="t-f" data-tf type="number" min="1" max="120" class="in" value="${S.tm.focus}"></div><div><label class="lb" for="t-p">Pause (min)</label><input id="t-p" data-tb type="number" min="1" max="60" class="in" value="${S.tm.brk}"></div></div>`;
   setMode('focus');
@@ -420,7 +421,7 @@ function updTimer(){
   p.classList.toggle('on',act&&tab!==2);p.textContent=txt;
   const t=$('#t-t');if(!t)return;
   t.textContent=txt;$('#t-r').style.strokeDashoffset=628.3*(1-T.left/T.total);
-  $('#t-s').textContent=(T.mode==='focus'?'Concentration':'Pause')+' · '+(S.log[today()]||0)+' session'+((S.log[today()]||0)>1?'s':'')+' aujourd\'hui';
+  $('#t-s').textContent=T.mode==='focus'?'Concentration':'Pause';$('#t-n').textContent=(S.log[today()]||0)+' session'+((S.log[today()]||0)>1?'s':'')+' terminée'+((S.log[today()]||0)>1?'s':'')+' aujourd\'hui';
   $('#t-go').innerHTML=T.running?ic('pause',18)+' Pause':ic('play',18)+' '+(T.left<T.total?'Reprendre':'Démarrer');
   $('#t-go').style.display='flex';$('#t-go').style.gap='8px';$('#t-go').style.justifyContent='center';
   $('#m-f').classList.toggle('on',T.mode==='focus');$('#m-b').classList.toggle('on',T.mode==='break');
