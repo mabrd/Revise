@@ -340,6 +340,9 @@ function sheetSubjects(){
   <h3>Examens et contrôles</h3>
   ${S.exams.slice().sort((a,b)=>a.date<b.date?-1:1).map(e=>{const n=diff(d,e.date);return `<div class="exr" style="--c:${subj(e.subjectId).color}"><div><b>${esc(e.title||subj(e.subjectId).name)}</b><small>${esc(cap(fmt(e.date,{weekday:'short',day:'numeric',month:'long'})))} · ${n<0?'passé':n===0?'aujourd\'hui':'dans '+n+' j'}</small></div><button class="ib" data-a="ee" data-v="${e.id}" aria-label="Modifier">${ic('edit',18)}</button></div>`}).join('')||'<p style="color:var(--mu);margin:0 0 8px">Aucun examen pour le moment.</p>'}
   <button class="bt g" data-a="addexam" data-f="sub">Ajouter un examen</button>
+  <h3>Sauvegarde, pour changer d'appareil</h3>
+  <div class="two"><button class="bt g" data-a="exp">Exporter</button><button class="bt g" data-a="imp">Importer</button></div>
+  <textarea id="bk" class="in" rows="3" style="margin-top:8px" placeholder="Exporter remplit ce champ. Pour importer, colle ici tes données."></textarea>
   <div class="act"><button class="bt" data-a="close">OK</button><button class="bt d" data-a="reset">Tout effacer</button></div>`);
 }
 
@@ -477,6 +480,12 @@ document.addEventListener('click',e=>{
     }
     case'de':if(!armed(el))return;S.exams=S.exams.filter(x=>x.id!==v);S.tasks=S.tasks.filter(t=>!(t.auto&&!t.done&&t.examId===v));save();renderAll();return afterExam();
     case'reset':if(!armed(el,'Confirmer: tout effacer'))return;S=fresh();save();closeSheet();applyTheme();return renderAll();
+    case'exp':{const b=$('#bk');b.value=JSON.stringify(S);b.focus();b.select();try{navigator.clipboard.writeText(b.value).then(()=>toast('Copié. Colle-le dans une note ou un message.'),()=>toast('Sélectionne le texte et copie-le.'))}catch(x){toast('Sélectionne le texte et copie-le.')}return}
+    case'imp':{
+      let o;try{o=JSON.parse($('#bk').value)}catch(x){return toast('Données illisibles. Colle le texte exporté en entier.')}
+      if(!o||!Array.isArray(o.subjects)||!Array.isArray(o.tasks)||!Array.isArray(o.exams))return toast('Ce ne sont pas des données de Révise.');
+      if(!armed(el,'Confirmer: remplace mes données'))return;
+      S=Object.assign(fresh(),o);save();applyTheme();renderAll();closeSheet();return toast('Données importées');}
     case'wd':case'gx':return el.classList.toggle('on');
     case'run':return runGen();
     case'tmode':return setMode(v);
